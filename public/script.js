@@ -128,6 +128,8 @@ const ICONS = {
 };
 
 const ICON_RULES = [
+  [/opnsense|pare-feu/, 'shield'], [/proxmox|virtualis/, 'box'], [/windows|active directory/, 'db'],
+  [/debian|linux|openssh/, 'code'], [/apache|peertube/, 'globe'],
   [/vlan|802\.1q/, 'layers'], [/vpn|ipsec/, 'lock'], [/qos|quality/, 'gauge'],
   [/disponibilit|hsrp|vrrp/, 'cycle'], [/voip|sip|t[ée]l[ée]phon/, 'phone'], [/fibre|ftth|gpon/, 'fiber'],
   [/mobile|5g|lte/, 'antenna'], [/sdh|wdm|transmission/, 'wave'], [/s[ée]curit|firewall/, 'shield'],
@@ -236,6 +238,40 @@ function statusClass(statut) {
   return 'xp-status xp-status-done';
 }
 
+// Couleurs de marque des entreprises (bandeau des cartes Expériences)
+const BRAND_COLORS = [
+  [/orange/i, ['#ff7900', '#d84f00']],
+  [/kyntus/i, ['#1d4f94', '#0b2650']]
+];
+function brandColors(name) {
+  const hit = BRAND_COLORS.find(([re]) => re.test(name || ''));
+  return hit ? hit[1] : ['#1f4fbf', '#12307a'];
+}
+// "24/08/2026 - 27/08/2027" → dates de début et de fin
+function parsePeriod(str) {
+  const m = [...String(str || '').matchAll(/(\d{1,2})\/(\d{1,2})\/(\d{4})/g)];
+  if (m.length < 2) return null;
+  const d = x => new Date(+x[3], +x[2] - 1, +x[1]);
+  return { start: d(m[0]), end: d(m[1]) };
+}
+function fmtDate(dt) {
+  return dt.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }).replace('.', '');
+}
+function duration({ start, end }) {
+  const days = Math.round((end - start) / 864e5);
+  if (days < 90) return Math.round(days / 7) + ' semaines';
+  const months = Math.round(days / 30.44);
+  return months >= 12 && months <= 13 ? '1 an' : months + ' mois';
+}
+const XP_SVG = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+const XP_ICON = {
+  cal: XP_SVG('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  clock: XP_SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  pin: XP_SVG('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  check: XP_SVG('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  tool: XP_SVG('<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/>')
+};
+
 function renderExperiences(list) {
   const grid = document.getElementById('xp-grid');
   const section = document.getElementById('experiences');
@@ -244,29 +280,46 @@ function renderExperiences(list) {
     return;
   }
   section.hidden = false;
-  grid.innerHTML = list.map(xp => {
+  grid.innerHTML = list.map((xp, i) => {
     const missions = points(xp.missions);
     const outils = arr(xp.outils);
     const pdf = text(xp.pdf);
+    const [c1, c2] = brandColors(xp.entreprise);
+    const period = parsePeriod(xp.dates);
+    const live = (xp.statut || '').toLowerCase().includes('cours');
+    const progress = live && period
+      ? Math.round(Math.min(1, Math.max(0, (Date.now() - period.start) / (period.end - period.start))) * 100)
+      : null;
     return `
-      <article class="xp reveal">
-        ${text(xp.image) ? `<div class="xp-media"><img src="${esc(xp.image)}" alt="${esc(xp.entreprise)}" loading="lazy" onerror="this.parentElement.remove()"></div>` : ''}
-        <header class="xp-head">
-          <span class="xp-type mono">${esc(text(xp.type, 'Expérience'))}</span>
-          ${text(xp.statut) ? `<span class="${statusClass(xp.statut)}">${esc(xp.statut)}</span>` : ''}
-        </header>
-        <h3 class="xp-company">${esc(text(xp.entreprise, 'Entreprise'))}</h3>
-        ${text(xp.poste) ? `<p class="xp-role">${esc(xp.poste)}</p>` : ''}
-        ${text(xp.dates) || text(xp.lieu) ? `
-          <p class="xp-meta mono">
-            ${text(xp.dates) ? `<span>${esc(xp.dates)}</span>` : ''}
-            ${text(xp.lieu) ? `<span>${esc(xp.lieu)}</span>` : ''}
-          </p>` : ''}
-        ${missions.length ? `
-          <h4 class="xp-label mono">Missions</h4>
-          <ul class="xp-list">${missions.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
-        ${outils.length ? `<div class="tags">${outils.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
-        ${pdf ? `<a class="btn btn-line xp-doc" data-pdf-link="${esc(pdf)}" href="${esc(pdf)}" target="_blank" rel="noopener" hidden>Voir le document (PDF)</a>` : ''}
+      <article class="xp reveal" id="xp-${i}" style="--b1:${c1};--b2:${c2}">
+        <div class="xp-band">
+          <span class="xp-chip">${esc(text(xp.type, 'Expérience'))}</span>
+          ${text(xp.statut) ? `<span class="xp-chip xp-chip-status${live ? ' is-live' : ''}">${live ? '<i></i>' : '✓ '}${esc(xp.statut)}</span>` : ''}
+          ${text(xp.image) ? `<div class="xp-logo"><img src="${esc(xp.image)}" alt="Logo ${esc(xp.entreprise)}" loading="lazy" onerror="this.parentElement.remove()"></div>` : ''}
+        </div>
+        <div class="xp-body">
+          <h3 class="xp-company">${esc(text(xp.entreprise, 'Entreprise'))}</h3>
+          ${text(xp.poste) ? `<p class="xp-role">${esc(xp.poste)}</p>` : ''}
+          <div class="xp-facts">
+            ${period ? `<span>${XP_ICON.cal}${fmtDate(period.start)} → ${fmtDate(period.end)}</span>` : (text(xp.dates) ? `<span>${XP_ICON.cal}${esc(xp.dates)}</span>` : '')}
+            ${period ? `<span>${XP_ICON.clock}${duration(period)}</span>` : ''}
+            ${text(xp.lieu) ? `<span>${XP_ICON.pin}${esc(xp.lieu)}</span>` : ''}
+          </div>
+          ${progress !== null ? `
+            <div class="xp-progress">
+              <header><span>Avancement de l’alternance</span><b>${progress} %</b></header>
+              <div class="xp-track"><i data-width="${progress}"></i></div>
+            </div>` : ''}
+          ${missions.length ? `
+            <h4 class="xp-label mono">Missions</h4>
+            <ul class="xp-missions">${missions.map(m => `<li><span class="xp-check">${XP_ICON.check}</span><span>${esc(m)}</span></li>`).join('')}</ul>` : ''}
+          ${outils.length ? `
+            <div class="xp-tools">
+              <span class="xp-label mono">${XP_ICON.tool}Outils</span>
+              <div class="tags">${outils.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+            </div>` : ''}
+          ${pdf ? `<a class="btn btn-line xp-doc" data-pdf-link="${esc(pdf)}" href="${esc(pdf)}" target="_blank" rel="noopener" hidden>Voir le document (PDF)</a>` : ''}
+        </div>
       </article>`;
   }).join('');
 
@@ -322,6 +375,7 @@ function openModal(id) {
   const { item, category } = entry;
   const title = text(item.titre, 'Sans titre');
   const details = points(item.details);
+  const transv = points(item.transversales);
   const techs = arr(item.technologies);
   const pct = percent(item.resultat);
 
@@ -335,8 +389,11 @@ function openModal(id) {
       <div class="modal-grid">
         <div>
           ${details.length ? `
-            <h3 class="modal-label">Travail réalisé</h3>
+            <h3 class="modal-label">${transv.length ? 'Compétences acquises · techniques' : 'Travail réalisé'}</h3>
             <ul class="checklist">${details.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+          ${transv.length ? `
+            <h3 class="modal-label modal-label-gap">Compétences acquises · transversales</h3>
+            <ul class="checklist checklist-soft">${transv.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
         </div>
         <aside>
           ${text(item.resultat) ? `
@@ -444,13 +501,249 @@ const revealObserver = new IntersectionObserver(entries => {
     const el = entry.target;
     el.classList.add('in');
     el.querySelectorAll('[data-count]').forEach(animateCount);
-    el.querySelectorAll('.bar i[data-width]').forEach(b => b.style.width = b.dataset.width + '%');
+    el.querySelectorAll('.bar i[data-width], .xp-track i[data-width]').forEach(b => b.style.width = b.dataset.width + '%');
     revealObserver.unobserve(el);
   });
 }, { threshold: 0.1 });
 
 // ===============================
-// 6) INITIALISATION
+// 6) RECHERCHE DE COMPÉTENCE
+// Cherche dans les compétences, projets et expériences, sans tenir compte
+// des accents, majuscules ni tirets (« wifi » trouve « Wi-Fi »).
+// ===============================
+
+const KIND_ORDER = ['Expérience', 'Certification', 'Projet BUT', 'Compétence', 'Projet personnel'];
+const SUGGESTIONS = ['Fibre', 'FTTH', 'Soudure', 'Habilitation', 'AIPR', '4G', 'Proxmox', 'Active Directory', 'VPN', 'Zabbix', 'Wi-Fi', 'VLAN'];
+let searchIndex = [];
+
+// Mots liés : taper « fibre » trouve aussi FTTH, soudure, réflectomètre…
+const SYNONYMS = {
+  fibre: ['ftth', 'optique', 'soudure', 'soudeuse', 'cliveuse', 'reflectometre', 'photometre', 'gpon', 'otdr', 'sous marin'],
+  ftth: ['fibre', 'optique', 'gpon'],
+  optique: ['fibre', 'ftth'],
+  soudure: ['soudeuse', 'souder', 'soude', 'cliveuse'],
+  wifi: ["point d'acces",'borne', 'netspot', 'couverture'],
+  vlan: ['802.1q', 'pfsense', 'cisco2960'],
+  virtualisation: ['proxmox', 'machine virtuelle', 'clone'],
+  proxmox: ['virtualiser', 'bridge'],
+  windows: ['active directory', 'gpo', 'ntfs', 'powershell'],
+  linux: ['debian', 'ssh', 'sftp', 'bash'],
+  vpn: ['wireguard', 'ipsec'],
+  pare: ['opnsense', 'pfsense', 'firewall'],
+  firewall: ['opnsense', 'pfsense', 'pare-feu'],
+  routage: ['bgp', 'ospf', 'vlan', 'pfsense', 'mpls'],
+  mesure: ['reflectometre', 'photometre', 'linkiq', 'dtx', 'netspot', 'tv explorer', 'fluke'],
+  cable: ['cablage', 'rj45', 'fluke', 'linkiq', 'dtx', 'sous marin'],
+  voip: ['sip', 'asterisk', 'telephonie'],
+  telephonie: ['voip', 'sip', 'asterisk'],
+  supervision: ['zabbix', 'grafana', 'monitoring'],
+  securite: ['firewall', 'ipsec', 'vpn', 'aaa', 'epi', 'portail captif'],
+  antenne: ['tnt', 'rateau', 'tv explorer', 'arcom'],
+  tv: ['tnt', 'antenne'],
+  maintenance: ['incident', 'sav', 'depannage'],
+  chantier: ['sous traitant', 'pilotage', 'chef de projet'],
+  gestion: ['pilotage', 'chef de projet', 'sous traitant', 'suivi'],
+  python: ['netmiko', 'paramiko', 'automatisation'],
+  habilitation: ['aipr', 'b0', 'h0', 'electrique'],
+  electrique: ['b0', 'h0', 'habilitation electrique'],
+  aipr: ['dt dict', 'reseaux enterres', 'concepteur'],
+  '4g': ['lte', 'reseaux mobiles'],
+  mobile: ['4g', '5g', 'lte'],
+  certification: ['ccna', 'badge', 'habilitation']
+};
+function expand(words) {
+  const out = new Set();
+  words.forEach(w => {
+    out.add(w);
+    Object.entries(SYNONYMS).forEach(([key, list]) => {
+      if (key === w || (w.length >= 3 && key.startsWith(w))) { out.add(key); list.forEach(x => out.add(norm(x).n)); }
+    });
+  });
+  return [...out];
+}
+const KIND_LABEL = { 'Expérience': 'Expériences', 'Projet BUT': 'Projets BUT', 'Compétence': 'Compétences', 'Projet personnel': 'Projets personnels', 'Certification': 'Certifications' };
+
+// Texte normalisé + correspondance vers les positions du texte d'origine (pour surligner)
+function norm(str) {
+  let n = '';
+  const map = [];
+  const s = String(str ?? '');
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i].normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    if (c === '-' || c === '‑') continue;
+    for (const ch of c) { n += ch; map.push(i); }
+  }
+  return { n, map };
+}
+
+function terms(query) {
+  return norm(query).n.split(/[\s,;/+]+/).filter(t => t.length >= 2);
+}
+
+function highlight(str, words) {
+  const s = String(str ?? '');
+  const { n, map } = norm(s);
+  const ranges = [];
+  words.forEach(w => {
+    let at = n.indexOf(w);
+    while (at !== -1) { ranges.push([map[at], map[at + w.length - 1] + 1]); at = n.indexOf(w, at + w.length); }
+  });
+  if (!ranges.length) return esc(s);
+  ranges.sort((a, b) => a[0] - b[0]);
+  let out = '', pos = 0;
+  ranges.forEach(([a, b]) => {
+    if (a < pos) a = pos;
+    if (b <= a) return;
+    out += esc(s.slice(pos, a)) + '<mark>' + esc(s.slice(a, b)) + '</mark>';
+    pos = b;
+  });
+  return out + esc(s.slice(pos));
+}
+
+function buildSearch(data) {
+  const kindOf = { reseaux: 'Compétence', telecoms: 'Compétence', dev: 'Compétence', projets: 'Projet BUT', perso: 'Projet personnel' };
+  searchIndex = registry.map((r, id) => ({
+    kind: kindOf[r.category],
+    title: text(r.item.titre, 'Sans titre'),
+    sub: r.category in CATEGORIES && kindOf[r.category] === 'Compétence' ? CATEGORIES[r.category].label : r.ref,
+    lines: [text(r.item.description), ...points(r.item.details), ...points(r.item.transversales)].filter(Boolean),
+    tags: arr(r.item.technologies),
+    open: () => openModal(id)
+  }));
+
+  (Array.isArray(data.experiences) ? data.experiences : []).forEach((xp, i) => {
+    searchIndex.push({
+      kind: 'Expérience',
+      title: `${text(xp.entreprise, 'Entreprise')} · ${text(xp.poste)}`,
+      sub: [text(xp.type), text(xp.dates)].filter(Boolean).join(' · '),
+      lines: points(xp.missions),
+      tags: arr(xp.outils),
+      open: () => {
+        const card = document.getElementById('xp-' + i);
+        if (!card) return;
+        card.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'center' });
+        card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+      }
+    });
+  });
+
+  // Certifications et habilitations (bloc écrit dans index.html)
+  document.querySelectorAll('.cert').forEach(el => {
+    searchIndex.push({
+      kind: 'Certification',
+      title: el.querySelector('h4').textContent,
+      sub: el.querySelector('.cert-meta')?.textContent || '',
+      lines: [el.querySelector('.cert-desc')?.textContent || ''].filter(Boolean),
+      tags: (el.dataset.tags || '').split(',').map(t => t.trim()).filter(Boolean),
+      open: () => {
+        el.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'center' });
+        el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+      }
+    });
+  });
+
+  // Pré-calcul du texte normalisé
+  searchIndex.forEach(e => {
+    e.nTitle = norm(e.title).n;
+    e.nLines = e.lines.map(l => norm(l).n);
+    e.nTags = e.tags.map(t => norm(t).n);
+  });
+
+  // Suggestions : seulement celles qui donnent au moins un résultat
+  const suggest = document.getElementById('skill-suggest');
+  const useful = SUGGESTIONS.filter(w => findMatches(expand(terms(w))).length);
+  suggest.innerHTML = useful.length
+    ? `<span class="mono muted">Essayer :</span>` + useful.map(w => `<button type="button" class="finder-chip" data-q="${esc(w)}">${esc(w)}</button>`).join('')
+    : '';
+}
+
+function findMatches(words) {
+  if (!words.length) return [];
+  return searchIndex.map(e => {
+    let score = 0;
+    const lineHits = [];
+    const tagHits = [];
+    words.forEach(w => {
+      if (e.nTitle.includes(w)) score += 5;
+      e.nTags.forEach((t, k) => { if (t.includes(w)) { score += 3; if (!tagHits.includes(k)) tagHits.push(k); } });
+      e.nLines.forEach((l, k) => { if (l.includes(w)) { score += 2; if (!lineHits.includes(k)) lineHits.push(k); } });
+    });
+    return score ? { e, score, lineHits, tagHits } : null;
+  }).filter(Boolean)
+    .sort((a, b) => KIND_ORDER.indexOf(a.e.kind) - KIND_ORDER.indexOf(b.e.kind) || b.score - a.score);
+}
+
+function runSearch(query) {
+  const box = document.getElementById('skill-results');
+  const clear = document.getElementById('skill-clear');
+  const typed = terms(query);
+  const words = expand(typed);
+  clear.hidden = !query;
+  if (!typed.length) { box.hidden = true; box.innerHTML = ''; return; }
+
+  const matches = findMatches(words);
+  box.hidden = false;
+  if (!matches.length) {
+    box.innerHTML = `<p class="finder-empty">Aucun résultat pour « ${esc(query.trim())} ». Essayez un autre mot, par exemple <em>fibre</em>, <em>VLAN</em> ou <em>Wi-Fi</em>.</p>`;
+    return;
+  }
+
+  const groups = KIND_ORDER.map(kind => [kind, matches.filter(m => m.e.kind === kind)]).filter(([, list]) => list.length);
+  const pro = matches.filter(m => m.e.kind === 'Expérience').length;
+  const proofs = matches.reduce((n, m) => n + m.lineHits.length, 0);
+
+  box.innerHTML = `
+    <p class="finder-summary"><b>${matches.length}</b> résultat${matches.length > 1 ? 's' : ''}
+      ${pro ? ` · <b>${pro}</b> en entreprise` : ''}${proofs ? ` · <b>${proofs}</b> tâche${proofs > 1 ? 's' : ''} correspondante${proofs > 1 ? 's' : ''}` : ''}</p>
+    ${groups.map(([kind, list]) => `
+      <div class="finder-group">
+        <h4 class="mono">${list.length > 1 ? KIND_LABEL[kind] : kind} <span>${list.length}</span></h4>
+        ${list.map(m => {
+          const idx = searchIndex.indexOf(m.e);
+          const lines = m.lineHits.slice(0, 3).map(k => `<li><span>${highlight(m.e.lines[k], words)}</span></li>`).join('');
+          const tags = m.tagHits.map(k => `<span class="tag">${highlight(m.e.tags[k], words)}</span>`).join('');
+          return `
+            <button type="button" class="finder-hit${kind === 'Expérience' || kind === 'Certification' ? ' is-pro' : ''}" data-hit="${idx}">
+              <span class="finder-hit-head"><strong>${highlight(m.e.title, words)}</strong><small>${esc(m.e.sub)}</small></span>
+              ${lines ? `<ul>${lines}</ul>` : ''}
+              ${tags ? `<span class="tags">${tags}</span>` : ''}
+              <span class="finder-open">${kind === 'Expérience' ? 'Voir l’expérience' : kind === 'Certification' ? 'Voir la certification' : 'Voir la fiche'} →</span>
+            </button>`;
+        }).join('')}
+      </div>`).join('')}`;
+}
+
+const searchInput = document.getElementById('skill-search');
+let searchTimer;
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => runSearch(searchInput.value), 120);
+});
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { searchInput.value = ''; runSearch(''); }
+});
+document.getElementById('skill-clear').addEventListener('click', () => {
+  searchInput.value = ''; runSearch(''); searchInput.focus();
+});
+document.getElementById('skill-suggest').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]');
+  if (!b) return;
+  searchInput.value = b.dataset.q;
+  runSearch(b.dataset.q);
+});
+document.getElementById('skill-results').addEventListener('click', e => {
+  const b = e.target.closest('[data-hit]');
+  if (b) searchIndex[b.dataset.hit]?.open();
+});
+// Bouton de l'en-tête : descend à la recherche et place le curseur dedans
+document.getElementById('hero-search').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('finder').scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
+  setTimeout(() => searchInput.focus({ preventScroll: true }), REDUCED_MOTION ? 0 : 450);
+});
+
+// ===============================
+// 7) INITIALISATION
 // ===============================
 
 document.getElementById('year').textContent = new Date().getFullYear();
@@ -479,6 +772,7 @@ async function init() {
   renderProjects('projets-grid', data.projets || [], 'projets');
   renderProjects('perso-grid', data.perso || [], 'perso');
   renderSkills(data);
+  buildSearch(data);
   markPdfFlags();
 
   document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));

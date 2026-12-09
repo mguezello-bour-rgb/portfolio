@@ -116,6 +116,42 @@
         "Tests de résilience"
       ],
       "resultat": "Tolérance aux pannes améliorée"
+    },
+    {
+      "titre": "Pare-feu OPNsense",
+      "description": "Séparation et filtrage des réseaux d’entreprise",
+      "icone": "",
+      "image": "",
+      "pdf": "",
+      "technologies": [
+        "OPNsense",
+        "Routage",
+        "Filtrage"
+      ],
+      "details": [
+        "Séparation des réseaux LAN 1, LAN 2 et serveurs",
+        "Règles de filtrage entre les zones",
+        "Routage entre les réseaux et vers le WAN",
+        "Mis en œuvre dans la SAE 5.ROM.03"
+      ],
+      "resultat": "Réseaux cloisonnés et filtrés"
+    },
+    {
+      "titre": "VPN WireGuard",
+      "description": "Accès à distance sécurisé à l’infrastructure",
+      "icone": "",
+      "image": "",
+      "pdf": "",
+      "technologies": [
+        "WireGuard",
+        "VPN"
+      ],
+      "details": [
+        "Tunnel VPN pour un poste client distant",
+        "Accès sécurisé depuis le réseau extérieur",
+        "Mis en œuvre dans la SAE 5.ROM.03"
+      ],
+      "resultat": "Accès distant chiffré"
     }
   ],
   "telecoms": [
@@ -285,7 +321,8 @@
         "Métriques",
         "Alertes",
         "Dashboards",
-        "SLA"
+        "SLA",
+        "Supervision des serveurs de la SAE 5.ROM.03 : sondes, alertes et tableau de bord"
       ],
       "resultat": "Visibilité et alerting améliorés"
     },
@@ -324,9 +361,121 @@
         "Historisation"
       ],
       "resultat": "Données structurées et exploitables"
+    },
+    {
+      "titre": "Virtualisation Proxmox VE",
+      "description": "Infrastructure d’entreprise entièrement virtualisée",
+      "icone": "",
+      "image": "",
+      "pdf": "",
+      "technologies": [
+        "Proxmox VE",
+        "VM",
+        "Bridges"
+      ],
+      "details": [
+        "Machines virtuelles, modèles et clones",
+        "Bridges réseau (vmbr) utilisés comme switchs virtuels",
+        "Infrastructure complète : pare-feu, serveurs et postes clients",
+        "Mis en œuvre dans la SAE 5.ROM.03"
+      ],
+      "resultat": "Infrastructure virtualisée opérationnelle"
+    },
+    {
+      "titre": "Administration Windows Server",
+      "description": "Domaine Windows, droits d’accès et scripts",
+      "icone": "",
+      "image": "",
+      "pdf": "",
+      "technologies": [
+        "Windows Server",
+        "Active Directory",
+        "PowerShell"
+      ],
+      "details": [
+        "Domaine Active Directory et DNS",
+        "Utilisateurs, groupes et GPO",
+        "Partages de fichiers, permissions NTFS, blocage USB",
+        "Configuration en PowerShell"
+      ],
+      "resultat": "Domaine Windows administré"
+    },
+    {
+      "titre": "Administration Linux Debian",
+      "description": "Serveurs Linux et accès sécurisés",
+      "icone": "",
+      "image": "",
+      "pdf": "",
+      "technologies": [
+        "Debian",
+        "OpenSSH",
+        "Bash"
+      ],
+      "details": [
+        "Accès SSH par clés",
+        "SFTP avec utilisateurs enfermés (chroot)",
+        "Configuration en ligne de commande : Bash, nmcli"
+      ],
+      "resultat": "Serveurs Linux sécurisés"
+    },
+    {
+      "titre": "Services web Apache & PeerTube",
+      "description": "Mise en ligne de services web sécurisés",
+      "icone": "",
+      "image": "",
+      "pdf": "",
+      "technologies": [
+        "Apache",
+        "PeerTube",
+        "HTTPS"
+      ],
+      "details": [
+        "Intranet et extranet sous Apache",
+        "Plateforme vidéo PeerTube",
+        "Certificats HTTPS"
+      ],
+      "resultat": "Services web en ligne"
     }
   ],
   "projets": [
+    {
+      "titre": "SAE 5.ROM.03 – Infrastructure réseau sécurisée",
+      "description": "Conception et déploiement d'une infrastructure d'entreprise complète, entièrement virtualisée : réseaux séparés et protégés par un pare-feu, services Windows et Linux, accès à distance sécurisé et supervision de l'ensemble. Projet en binôme, parcours ROM.",
+      "icone": "",
+      "image": "images/projets/sae5-infra.png",
+      "pdf": "pdf/projets/sae5-infra.pdf",
+      "technologies": [
+        "Proxmox VE",
+        "OPNsense",
+        "WireGuard",
+        "Windows Server",
+        "Active Directory",
+        "PowerShell",
+        "Debian",
+        "OpenSSH",
+        "Apache",
+        "PeerTube",
+        "Zabbix"
+      ],
+      "details": [
+        "Virtualiser une infrastructure : machines virtuelles, modèles, clones et bridges réseau",
+        "Séparer et filtrer les réseaux avec un pare-feu, gérer le routage et un VPN",
+        "Administrer un domaine Windows : Active Directory, DNS, utilisateurs, groupes et GPO",
+        "Gérer les droits d'accès : partages de fichiers, permissions NTFS, blocage USB",
+        "Sécuriser l'accès aux serveurs Linux : SSH par clés, SFTP avec utilisateurs enfermés",
+        "Mettre en ligne des services web avec certificats HTTPS",
+        "Superviser des serveurs : sondes, alertes et tableau de bord",
+        "Configurer en ligne de commande : PowerShell, Bash, nmcli"
+      ],
+      "transversales": [
+        "Travailler en binôme et se répartir les tâches",
+        "Diagnostiquer et corriger des pannes : conflit d'adresse IP, décalage d'heure, droits",
+        "Rédiger une documentation technique claire : comptes rendus et guides",
+        "Respecter une échéance et prioriser les tâches",
+        "Présenter et justifier ses choix techniques à l'oral"
+      ],
+      "resultat": "acquis à 77 %"
+    },
     {
       "titre": "Mettre en œuvre un système de transmission",
       "description": "Émetteur / Récepteur : message → bits → signal, puis décodage côté réception",
@@ -523,11 +672,10 @@
         "— Pilotage des sous-traitants et suivi des chantiers"
       ],
       "outils": [
-        "ipon",
-        "gestar",
-        "..."
+        "IPON",
+        "GESTAR"
       ],
-      "image": "images/experiences/capture-d---cran-2026-10-09-192530-1791559544661.png",
+      "image": "images/experiences/orange.svg",
       "pdf": ""
     },
     {
@@ -535,8 +683,8 @@
       "statut": "Terminé",
       "entreprise": "Kyntus",
       "poste": "Technicien Télécom",
-      "dates": "28/04/2026",
-      "lieu": "13/06/2026",
+      "dates": "28/04/2026 - 13/06/2026",
+      "lieu": "",
       "missions": [
         "-POI FTTH",
         "-GESTAR",
@@ -544,13 +692,13 @@
         "-ZLIN FTTH"
       ],
       "outils": [
-        "soudeuse",
+        "Soudeuse",
         "EPI",
-        "pince coupante",
-        "réflectomètre",
-        "photomètre"
+        "Pince coupante",
+        "Réflectomètre",
+        "Photomètre"
       ],
-      "image": "images/experiences/capture-d---cran-2026-10-09-193742-1791560368299.png",
+      "image": "images/experiences/kyntus.png",
       "pdf": ""
     }
   ]

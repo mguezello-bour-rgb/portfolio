@@ -44,7 +44,8 @@
             câblage cuivre et fibre optique, Wi-Fi, transmission, routage et supervision.
           </p>
           <div class="hero-actions">
-            <a href="#projets" class="btn btn-solid">Consulter les projets</a>
+            <a href="#competences" class="btn btn-solid" id="hero-search">Rechercher une compétence</a>
+            <a href="#projets" class="btn btn-line">Consulter les projets</a>
             <a href="#" class="btn btn-line" id="hero-cv" target="_blank" rel="noopener" hidden>Télécharger le CV (PDF)</a>
           </div>
         </div>
@@ -59,6 +60,7 @@
             <div><dt>Formation</dt><dd>BUT Réseaux &amp; Télécoms — IUT<br /><span class="muted">2023 – 2027</span></dd></div>
             <div id="sheet-situation-row" hidden><dt>Situation</dt><dd id="sheet-situation"></dd></div>
             <div><dt>Spécialité</dt><dd>Réseaux &amp; télécommunications</dd></div>
+            <div><dt>Habilitations</dt><dd><a href="#certifs" class="sheet-link">B0-H0 · AIPR Concepteur</a><br /><span class="muted">Badge « Comprendre la 4G » (IMT)</span></dd></div>
             <div><dt>Domaines</dt><dd>Fibre optique · Wi-Fi · Transmission · Câblage · Routage</dd></div>
             <div><dt>Projets documentés</dt><dd id="sheet-projects">—</dd></div>
             <div><dt>Rapports disponibles</dt><dd id="sheet-reports">—</dd></div>
@@ -104,13 +106,80 @@
                 <span class="muted">IUT</span>
               </li>
             </ul>
-            <h3 class="block-title mono" style="margin-top:2rem">Certifications</h3>
-            <p class="muted">En préparation (CCNA).</p>
           </div>
 
           <div class="block block-wide reveal">
             <h3 class="block-title mono">Répartition du travail présenté</h3>
             <div class="domain-bars" id="domain-bars"></div>
+          </div>
+
+          <!-- Certifications et habilitations -->
+          <div class="block block-wide reveal" id="certifs">
+            <div class="cert-groups">
+              <section class="cert-group" aria-label="Habilitations">
+                <h3 class="cert-group-title"><span>Habilitations</span><small class="mono">2</small></h3>
+                <div class="certs">
+                <article class="cert cert-elec" id="cert-b0h0" data-tags="B0,H0,Habilitation électrique,Sécurité électrique">
+                  <div class="cert-band">
+                    <span class="cert-status">✓ Obtenue</span>
+                    <span class="cert-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+                  </div>
+                  <div class="cert-body">
+                    <p class="cert-kind mono">Habilitation électrique</p>
+                    <h4>B0&#8209;H0</h4>
+                    <p class="cert-issuer">Non-électricien · basse et haute tension</p>
+                    <p class="cert-desc">Travaux d’ordre non électrique à proximité d’installations basse tension (B0) et haute tension (H0).</p>
+                    <p class="cert-meta mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Obtenue en novembre 2026</p>
+                  </div>
+                </article>
+                <article class="cert cert-aipr" id="cert-aipr" data-tags="AIPR,Concepteur,DT-DICT,Réseaux enterrés,Habilitation">
+                  <div class="cert-band">
+                    <span class="cert-status">✓ Obtenue</span>
+                    <span class="cert-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15h20"/><path d="M2 19h20" stroke-dasharray="2 3"/><path d="M7 15V8l5-4 5 4v7"/><path d="M10 15v-4h4v4"/></svg></span>
+                  </div>
+                  <div class="cert-body">
+                    <p class="cert-kind mono">Habilitation</p>
+                    <h4>AIPR Concepteur</h4>
+                    <p class="cert-issuer">Autorisation d’intervention à proximité des réseaux</p>
+                    <p class="cert-desc">Préparer et concevoir des projets de travaux à proximité des réseaux enterrés et aériens.</p>
+                    <p class="cert-meta mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Obtenue en novembre 2026</p>
+                  </div>
+                </article>
+                </div>
+              </section>
+              <section class="cert-group" aria-label="Certifications">
+                <h3 class="cert-group-title"><span>Certifications</span><small class="mono">2</small></h3>
+                <div class="certs">
+                <article class="cert cert-g4" id="cert-4g" data-tags="4G,LTE,Réseaux mobiles,IMT,FUN">
+                  <div class="cert-band">
+                    <span class="cert-status">✓ Badge de réussite</span>
+                    <span class="cert-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10v11M8 21h8"/><circle cx="12" cy="8" r="2"/><path d="M7.5 3.5a7 7 0 000 9M16.5 3.5a7 7 0 010 9M4.5 1.5a11 11 0 000 13M19.5 1.5a11 11 0 010 13"/></svg></span>
+                  </div>
+                  <div class="cert-body">
+                    <p class="cert-kind mono">Certification</p>
+                    <h4>Comprendre la 4G</h4>
+                    <p class="cert-issuer">Institut Mines-Télécom (IMT) · FUN</p>
+                    <p class="cert-desc">Architecture et fonctionnement des réseaux mobiles 4G.</p>
+                    <p class="cert-meta mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Émise en novembre 2026</p>
+                    <p class="cert-id mono" title="Identifiant du diplôme : b729fe3387077e53e7fc9d667d80f44b119d776b">ID b729fe33…119d776b</p>
+                  </div>
+                </article>
+                <article class="cert cert-ccna cert-next" id="cert-ccna" data-tags="CCNA,Cisco,Routage,Commutation">
+                  <div class="cert-band">
+                    <span class="cert-status">En préparation</span>
+                    <span class="cert-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6.2 7.8l4.8 8.4M17.8 7.8L13 16.2"/></svg></span>
+                  </div>
+                  <div class="cert-body">
+                    <p class="cert-kind mono">Certification</p>
+                    <h4>Cisco CCNA</h4>
+                    <p class="cert-issuer">Cisco Systems</p>
+                    <p class="cert-desc">Routage, commutation et fondamentaux des réseaux d’entreprise.</p>
+                    <p class="cert-meta mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>En cours de préparation</p>
+                  </div>
+                </article>
+                </div>
+              </section>
+            </div>
           </div>
 
           <div class="block block-wide block-cv reveal" id="cv-card" hidden>
@@ -156,8 +225,22 @@
         <header class="section-head reveal">
           <p class="section-num mono">04</p>
           <h2>Compétences techniques</h2>
-          <p class="section-sub">Classées par domaine. Cliquer sur une compétence pour afficher le détail.</p>
+          <p class="section-sub">Tapez une compétence : les expériences, projets et tâches où je l’ai mise en œuvre s’affichent directement.</p>
         </header>
+
+        <!-- Recherche de compétence -->
+        <div class="finder" id="finder">
+          <label for="skill-search" class="finder-label mono">Rechercher une compétence</label>
+          <div class="finder-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="skill-search" type="search" placeholder="Ex. fibre, VLAN, Wi-Fi, soudure…" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+            <button type="button" class="finder-clear" id="skill-clear" aria-label="Effacer la recherche" hidden>✕</button>
+          </div>
+          <div class="finder-suggest" id="skill-suggest"></div>
+          <div class="finder-results" id="skill-results" aria-live="polite" hidden></div>
+        </div>
+
+        <h3 class="finder-all mono">Toutes les compétences par domaine</h3>
         <div class="skill-columns" id="skills-grid"></div>
       </div>
     </section>
